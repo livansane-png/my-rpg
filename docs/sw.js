@@ -1,4 +1,4 @@
-const CACHE = 'rpg-v13';
+const CACHE = 'rpg-v19';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

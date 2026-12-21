@@ -236,29 +236,6 @@ function initScene() {
     bus.emit('item:add', { id: 'sword', count: 1 });
   }
 
-  const enforceLandscape = () => {
-    const rot = innerHeight > innerWidth;
-    if (rot) {
-      document.body.style.transform = 'rotate(90deg)';
-      document.body.style.transformOrigin = 'left top';
-      document.body.style.width = `${innerHeight}px`;
-      document.body.style.height = `${innerWidth}px`;
-      document.body.style.position = 'fixed';
-      document.body.style.top = '0';
-      document.body.style.left = `${innerWidth}px`;
-    } else {
-      document.body.style.transform = '';
-      document.body.style.transformOrigin = '';
-      document.body.style.width = '';
-      document.body.style.height = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-    }
-    onResize();
-  };
-  enforceLandscape();
-  addEventListener('resize', enforceLandscape);
 }
 
 function respawn(): void {
