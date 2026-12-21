@@ -21,6 +21,7 @@ import { Particles } from './world/Particles';
 import { MobileControls } from './ui/MobileControls';
 import { InventoryUI } from './ui/InventoryUI';
 import { MenuUI } from './ui/MenuUI';
+import { MainMenuUI } from './ui/MainMenuUI';
 import { audio } from './audio/AudioManager';
 
 Settings.load();
@@ -156,6 +157,7 @@ function initScene() {
   const invUI = new InventoryUI(inventory);
   const menuUI = new MenuUI();
   new DialogueSystem();
+  new MainMenuUI(() => {}, () => menuUI.show());
 
   controls.onJump = () => { if (!inputLocked) { player?.jump(); audio.jump(); } };
   controls.onCrouch = (d) => { if (!inputLocked) player?.setCrouch(d); };
