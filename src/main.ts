@@ -87,7 +87,7 @@ function initScene() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.8;
   document.body.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
@@ -104,8 +104,8 @@ function initScene() {
   scene.add(sky.mesh);
 
   // Свет: тёплое солнце + холодное небо/земля
-  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.5));
-  const sun = new THREE.DirectionalLight(0xfff0d0, 1.0);
+  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.4));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 0.85);
   sun.position.set(40, 60, 25);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

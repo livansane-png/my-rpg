@@ -207,7 +207,7 @@ export class Town {
     });
 
     // Свет внутри
-    const light = new THREE.PointLight(0xffe0a0, 1.4, 8);
+    const light = new THREE.PointLight(0xffe0a0, 0.35, 4);
     light.position.set(x, 2.5, z);
     this.group.add(light);
 
@@ -244,7 +244,7 @@ export class Town {
     lamp.position.set(x, 3.35, z);
     this.group.add(lamp);
 
-    const light = new THREE.PointLight(0xffe6aa, 0.5, 8);
+    const light = new THREE.PointLight(0xffe6aa, 0.25, 5);
     light.position.set(x, 3.35, z);
     this.group.add(light);
   }
