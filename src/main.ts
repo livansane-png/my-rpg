@@ -1,3 +1,4 @@
+import { FpsCounter } from './ui/FpsCounter';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -78,6 +79,7 @@ let fpsLimit: number = Settings.data.fpsLimit;
 let minFrame = 1000 / fpsLimit;
 let lastRenderTime = 0;
 let regenTimer = 0;
+let fpsCounter: FpsCounter | null = null;
 let useJoystick = false;
 
 function initScene() {
@@ -156,6 +158,7 @@ function initScene() {
   controls = new MobileControls();
   const invUI = new InventoryUI(inventory);
   const menuUI = new MenuUI();
+  fpsCounter = new FpsCounter();
   new DialogueSystem();
   new MainMenuUI(() => {}, () => menuUI.show());
 
@@ -354,6 +357,7 @@ function animate(time: number) {
   state.playerPos.y = p.y;
   state.playerPos.z = p.z;
 
+  fpsCounter?.tick();
   updateHud();
   if (composer) composer.render();
   else renderer.render(scene, camera);
