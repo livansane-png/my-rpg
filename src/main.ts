@@ -88,7 +88,7 @@ function initScene() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 0.85;
   document.body.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
@@ -97,6 +97,7 @@ function initScene() {
   // IBL: окружение для мягких отражений и объёма
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.5;
 
   camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 300);
   camera.position.set(0, 9, 13);
@@ -106,8 +107,8 @@ function initScene() {
   scene.add(sky.mesh);
 
   // Свет: тёплое солнце + холодное небо/земля
-  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.65));
-  const sun = new THREE.DirectionalLight(0xfff0d0, 1.8);
+  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.45));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 1.1);
   sun.position.set(40, 60, 25);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -143,7 +144,7 @@ function initScene() {
 
 
   // Bloom — свечение окон/фонарей/меча
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.6, 0.82);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.15, 0.4, 0.95);
   bloomPass.enabled = Settings.data.quality !== 'low';
   composer.addPass(bloomPass);
 
