@@ -6,6 +6,7 @@ interface Circle { x: number; z: number; r: number; }
 export class Town {
   group: THREE.Group;
   wallBoxes: Box[] = [];
+  houseBarriers: Array<{ x: number; z: number; r: number; doorW: number }> = [];
   circleColliders: Circle[] = [];
   npcSpawns: Array<{ x: number; z: number; color: number; dialogue: string; quest: string | null }> = [];
   enemySpawns: Array<{ x: number; z: number }> = [];
@@ -19,26 +20,22 @@ export class Town {
   private build(): void {
     const SIZE = 180;
 
-    // Трава
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE),
       new THREE.MeshStandardMaterial({ color: 0x3d7a3d, roughness: 1 }));
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
     this.group.add(grass);
 
-    // Дороги
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x6a6550, roughness: 1 });
     const r1 = new THREE.Mesh(new THREE.PlaneGeometry(12, SIZE), roadMat);
     r1.rotation.x = -Math.PI / 2; r1.position.y = 0.02; r1.receiveShadow = true; this.group.add(r1);
     const r2 = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, 12), roadMat);
     r2.rotation.x = -Math.PI / 2; r2.position.y = 0.02; r2.receiveShadow = true; this.group.add(r2);
 
-    // Площадь
     const plaza = new THREE.Mesh(new THREE.CircleGeometry(12, 48),
       new THREE.MeshStandardMaterial({ color: 0x8a8570, roughness: 1 }));
     plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.025; plaza.receiveShadow = true; this.group.add(plaza);
 
-    // Дома — больше
     const houseColors: Array<[number, number]> = [
       [0xd8c090, 0xa03030], [0xa8c0d8, 0x2a4a90], [0xd8c090, 0x9a6020],
       [0xb8d0a8, 0x2a702a], [0xd8a8a8, 0x801a50], [0xa8c8c8, 0x2a6060],
@@ -55,7 +52,6 @@ export class Town {
       this.addHouse(x, z, w, r);
     });
 
-    // Деревья — InstancedMesh, 200 штук
     const treeCount = 200;
     const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 2.6, 10);
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 1 });
@@ -87,7 +83,6 @@ export class Town {
     leaves.instanceMatrix.needsUpdate = true;
     this.group.add(trunks, leaves);
 
-    // Фонари
     for (let i = -80; i <= 80; i += 18) {
       if (i === 0) continue;
       this.addLamp(8, i); this.addLamp(-8, i);
@@ -161,7 +156,6 @@ export class Town {
     lintel.position.set(x, 2.4 + (h - 2.4) / 2 + 0.5, z + d / 2);
     this.group.add(lintel);
 
-    // Крыша
     const roofW = w + 0.8, roofD = d + 0.8, roofH = 2.3;
     const roofShape = new THREE.Shape();
     roofShape.moveTo(-roofW / 2, 0);
@@ -214,23 +208,19 @@ export class Town {
     table.position.set(x, 1.2, z - 1.5);
     this.group.add(table);
 
-    // === ЖЁСТКИЕ КОЛЛИЗИИ: весь периметр + углы, проём 1.8 ===
     const col = 0.85;
-    // Задняя
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
-    // Левая
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z - d / 2 - col, maxZ: z + d / 2 + col });
-    // Правая
     this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z + d / 2 + col });
-    // Передняя левая
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - doorW / 2, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
-    // Передняя правая
     this.wallBoxes.push({ minX: x + doorW / 2, maxX: x + w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
-    // Углы — дополнительные боксы, чтобы не проскочить по диагонали
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
     this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
     this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
+
+    // Барьер вокруг дома: круг радиуса 5.5, проход только у двери
+    this.houseBarriers.push({ x, z, r: 5.5, doorW: 1.2 });
   }
 
   private addLamp(x: number, z: number): void {
@@ -293,6 +283,14 @@ export class Town {
 
   isBlocked(x: number, z: number): boolean {
     const r = 0.45;
+    // Жёсткий барьер вокруг домов
+    for (const h of this.houseBarriers) {
+      const dx = x - h.x, dz = z - h.z;
+      if (Math.hypot(dx, dz) < h.r) {
+        const nearDoor = Math.abs(x - h.x) < h.doorW && z > h.z + 2.5 && z < h.z + 6.5;
+        if (!nearDoor) return true;
+      }
+    }
     for (const b of this.wallBoxes) {
       if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) return true;
     }

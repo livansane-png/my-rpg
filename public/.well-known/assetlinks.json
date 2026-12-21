@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.livansane.rpg",
+    "sha256_cert_fingerprints": ["B8:65:16:17:84:52:EB:4C:AE:96:4A:F3:6A:D5:59:21:19:CB:40:E1:8D:A9:71:D3:58:93:33:17:E9:9C:C0:7F"]
+  }
+}]
