@@ -1,0 +1,26 @@
+{
+  "slimes": {
+    "name": "Слаймы на востоке",
+    "description": "Убейте 3 слайма",
+    "target": 3,
+    "reward": { "xp": 80, "gold": 50, "item": { "id": "potion", "count": 2 } }
+  },
+  "ore": {
+    "name": "Руда для кузнеца",
+    "description": "Принесите 4 куска руды",
+    "target": 4,
+    "reward": { "xp": 70, "gold": 40, "item": { "id": "sword", "count": 1 } }
+  },
+  "herbs": {
+    "name": "Травы для зелий",
+    "description": "Соберите 4 пучка травы",
+    "target": 4,
+    "reward": { "xp": 60, "gold": 30, "item": { "id": "potion", "count": 3 } }
+  },
+  "bread_side": {
+    "name": "Хлеб для рыбака",
+    "description": "Принесите 1 хлеб",
+    "target": 1,
+    "reward": { "xp": 30, "gold": 20 }
+  }
+}

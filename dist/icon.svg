@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a7bd5"/>
+      <stop offset="100%" stop-color="#1a1a2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Меч -->
+  <rect x="236" y="120" width="40" height="240" fill="#e8e8e8"/>
+  <polygon points="256,80 216,140 296,140" fill="#ffffff"/>
+  <rect x="200" y="340" width="112" height="24" rx="6" fill="#d4a017"/>
+  <rect x="240" y="360" width="32" height="80" rx="8" fill="#6b4423"/>
+  <!-- Щит -->
+  <path d="M120 300 Q120 200 200 200 Q280 200 280 300 Q280 420 200 460 Q120 420 120 300 Z"
+        fill="none" stroke="#d4a017" stroke-width="10" opacity="0.5"/>
+</svg>

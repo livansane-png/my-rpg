@@ -1,0 +1,6 @@
+{
+  "potion": { "name": "Зелье здоровья", "icon": "🧪", "type": "consumable", "effect": "heal", "value": 30 },
+  "bread":  { "name": "Хлеб", "icon": "🍞", "type": "consumable", "effect": "heal", "value": 10 },
+  "sword":  { "name": "Меч", "icon": "⚔️", "type": "weapon", "value": 15 },
+  "shield": { "name": "Щит", "icon": "🛡️", "type": "armor", "value": 10 }
+}
