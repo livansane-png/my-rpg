@@ -22,32 +22,31 @@ export class MobileControls {
   private uiElements: HTMLElement[] = [];
 
   constructor() {
-    // Джойстик
     this.container = document.createElement('div');
     Object.assign(this.container.style, {
-      position: 'fixed', bottom: '24px', left: '24px', width: '120px', height: '120px',
+      position: 'fixed', bottom: '30px', left: '30px', width: '130px', height: '130px',
       borderRadius: '50%', background: 'rgba(255,255,255,0.12)',
-      border: '2px solid rgba(255,255,255,0.25)', touchAction: 'none', zIndex: '30'
+      border: '2px solid rgba(255,255,255,0.3)', touchAction: 'none', zIndex: '30'
     });
     this.knob = document.createElement('div');
     Object.assign(this.knob.style, {
-      position: 'absolute', top: '35px', left: '35px', width: '50px', height: '50px',
-      borderRadius: '50%', background: 'rgba(255,255,255,0.5)'
+      position: 'absolute', top: '40px', left: '40px', width: '50px', height: '50px',
+      borderRadius: '50%', background: 'rgba(255,255,255,0.55)'
     });
     this.container.appendChild(this.knob);
     document.body.appendChild(this.container);
     this.uiElements.push(this.container);
 
     let active = false;
-    const maxDist = 35;
+    const maxDist = 40;
     const update = (cx: number, cy: number) => {
       const r = this.container.getBoundingClientRect();
       const dx = cx - (r.left + r.width / 2);
       const dy = cy - (r.top + r.height / 2);
       const dist = Math.min(Math.hypot(dx, dy), maxDist);
       const angle = Math.atan2(dy, dx);
-      this.knob.style.left = `${35 + Math.cos(angle) * dist}px`;
-      this.knob.style.top = `${35 + Math.sin(angle) * dist}px`;
+      this.knob.style.left = `${40 + Math.cos(angle) * dist}px`;
+      this.knob.style.top = `${40 + Math.sin(angle) * dist}px`;
       this.state.x = (Math.cos(angle) * dist) / maxDist;
       this.state.z = (Math.sin(angle) * dist) / maxDist;
     };
@@ -60,14 +59,13 @@ export class MobileControls {
       e.stopPropagation(); e.preventDefault();
     }, { passive: false });
     const end = (e: TouchEvent) => {
-      active = false; this.knob.style.left = '35px'; this.knob.style.top = '35px';
+      active = false; this.knob.style.left = '40px'; this.knob.style.top = '40px';
       this.state.x = 0; this.state.z = 0;
       e.stopPropagation();
     };
     this.container.addEventListener('touchend', end);
     this.container.addEventListener('touchcancel', end);
 
-    // Камера — только по свободной зоне, не по UI
     const isUI = (target: EventTarget | null): boolean => {
       if (!(target instanceof HTMLElement)) return false;
       if (target.closest('button')) return true;
@@ -86,7 +84,7 @@ export class MobileControls {
         return;
       }
       const t = touches[0];
-      if (this.camTouchId === null && t.clientX > innerWidth * 0.3) {
+      if (this.camTouchId === null && t.clientX > innerWidth * 0.5) {
         this.camTouchId = t.identifier;
         this.camLast = { x: t.clientX, y: t.clientY };
       }
@@ -120,22 +118,21 @@ export class MobileControls {
       );
     });
 
-    // Кнопки
     this.buttons = document.createElement('div');
     Object.assign(this.buttons.style, {
-      position: 'fixed', bottom: '24px', right: '24px', display: 'flex',
-      flexDirection: 'column', gap: '10px', zIndex: '30', alignItems: 'flex-end'
+      position: 'fixed', bottom: '30px', right: '30px', display: 'flex',
+      flexDirection: 'column', gap: '14px', zIndex: '30', alignItems: 'flex-end'
     });
     document.body.appendChild(this.buttons);
     this.uiElements.push(this.buttons);
 
-    this.makeButton('⚔️', () => this.onAttack?.(), '76px', 0xcc3333);
-    this.makeButton('🏃', (down) => { this.running = down; this.onRun?.(down); }, '56px', 0x2d6cdf, true);
-    this.makeButton('⬆️', () => this.onJump?.(), '60px');
-    this.makeButton('⬇️', (down) => this.onCrouch?.(down), '56px', 0x333333, true);
+    this.makeButton('⚔️', () => this.onAttack?.(), '84px', 0xcc3333);
+    this.makeButton('🏃', (down) => { this.running = down; this.onRun?.(down); }, '64px', 0x2d6cdf, true);
+    this.makeButton('⬆️', () => this.onJump?.(), '68px');
+    this.makeButton('⬇️', (down) => this.onCrouch?.(down), '64px', 0x333333, true);
 
     const top = document.createElement('div');
-    Object.assign(top.style, { position: 'fixed', top: '16px', right: '16px', display: 'flex', gap: '10px', zIndex: '30' });
+    Object.assign(top.style, { position: 'fixed', top: '16px', right: '16px', display: 'flex', gap: '12px', zIndex: '30' });
     document.body.appendChild(top);
     this.uiElements.push(top);
     top.appendChild(this.topButton('🎒', () => this.onInventory?.()));
@@ -144,9 +141,9 @@ export class MobileControls {
     const interactBtn = document.createElement('button');
     interactBtn.textContent = '💬';
     Object.assign(interactBtn.style, {
-      position: 'fixed', bottom: '110px', right: '24px', width: '64px', height: '64px',
-      borderRadius: '50%', border: '2px solid #ffd700', background: 'rgba(255,215,0,0.25)',
-      color: '#fff', fontSize: '26px', display: 'none', zIndex: '31'
+      position: 'fixed', bottom: '130px', right: '30px', width: '76px', height: '76px',
+      borderRadius: '50%', border: '2px solid #ffd700', background: 'rgba(255,215,0,0.3)',
+      color: '#fff', fontSize: '30px', display: 'none', zIndex: '31'
     });
     interactBtn.addEventListener('touchstart', e => {
       this.onInteract?.(); e.stopPropagation(); e.preventDefault();
@@ -161,11 +158,10 @@ export class MobileControls {
     btn.textContent = text;
     const hex = '#' + bg.toString(16).padStart(6, '0');
     Object.assign(btn.style, {
-      width: size, height: size, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.4)',
-      background: bg === 0xffffff ? 'rgba(255,255,255,0.15)' : hex + '66', color: '#fff', fontSize: '24px',
+      width: size, height: size, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.45)',
+      background: bg === 0xffffff ? 'rgba(255,255,255,0.18)' : hex + '77', color: '#fff', fontSize: '28px',
       touchAction: 'none', zIndex: '30'
     });
-    // ГЛАВНОЕ: остановка всплытия, чтобы камера не ловила касание кнопки
     btn.addEventListener('touchstart', e => {
       e.stopPropagation();
       action(true);
@@ -182,13 +178,11 @@ export class MobileControls {
     const btn = document.createElement('button');
     btn.textContent = text;
     Object.assign(btn.style, {
-      width: '54px', height: '54px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.4)',
-      background: 'rgba(255,255,255,0.15)', color: '#fff', fontSize: '24px'
+      width: '64px', height: '64px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.45)',
+      background: 'rgba(255,255,255,0.18)', color: '#fff', fontSize: '28px'
     });
     btn.addEventListener('touchstart', e => {
-      e.stopPropagation();
-      action();
-      e.preventDefault();
+      e.stopPropagation(); action(); e.preventDefault();
     }, { passive: false });
     btn.addEventListener('click', action);
     return btn;

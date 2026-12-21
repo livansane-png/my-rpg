@@ -17,43 +17,49 @@ export class Town {
   }
 
   private build(): void {
-    const SIZE = 140;
+    const SIZE = 180;
 
+    // Трава
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE),
-      new THREE.MeshStandardMaterial({ color: 0x4a8a3a, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ color: 0x3d7a3d, roughness: 1 }));
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
     this.group.add(grass);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x8a8570, roughness: 1 });
-    const r1 = new THREE.Mesh(new THREE.PlaneGeometry(10, SIZE), roadMat);
+    // Дороги
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x6a6550, roughness: 1 });
+    const r1 = new THREE.Mesh(new THREE.PlaneGeometry(12, SIZE), roadMat);
     r1.rotation.x = -Math.PI / 2; r1.position.y = 0.02; r1.receiveShadow = true; this.group.add(r1);
-    const r2 = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, 10), roadMat);
+    const r2 = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, 12), roadMat);
     r2.rotation.x = -Math.PI / 2; r2.position.y = 0.02; r2.receiveShadow = true; this.group.add(r2);
 
-    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 48),
-      new THREE.MeshStandardMaterial({ color: 0x9a9580, roughness: 1 }));
+    // Площадь
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(12, 48),
+      new THREE.MeshStandardMaterial({ color: 0x8a8570, roughness: 1 }));
     plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.025; plaza.receiveShadow = true; this.group.add(plaza);
 
+    // Дома — больше
     const houseColors: Array<[number, number]> = [
-      [0xe8d5b0, 0xb33a3a], [0xd0e0f0, 0x3a5fb3], [0xf0e0c0, 0xb37a3a],
-      [0xdff0d0, 0x3a8b3a], [0xf0d5d5, 0x9b3a6b], [0xd5e0e0, 0x3a8b8b],
+      [0xd8c090, 0xa03030], [0xa8c0d8, 0x2a4a90], [0xd8c090, 0x9a6020],
+      [0xb8d0a8, 0x2a702a], [0xd8a8a8, 0x801a50], [0xa8c8c8, 0x2a6060],
     ];
     const housePositions = [
-      [-25, -25], [25, -25], [-25, 25], [25, 25],
-      [-50, 0], [50, 0], [0, -50], [0, 50],
-      [-42, -42], [42, -42], [-42, 42], [42, 42],
+      [-30, -30], [30, -30], [-30, 30], [30, 30],
+      [-60, 0], [60, 0], [0, -60], [0, 60],
+      [-50, -50], [50, -50], [-50, 50], [50, 50],
+      [-75, -25], [75, -25], [-75, 25], [75, 25],
+      [-25, -75], [25, -75], [-25, 75], [25, 75],
     ];
     housePositions.forEach(([x, z], i) => {
       const [w, r] = houseColors[i % houseColors.length];
       this.addHouse(x, z, w, r);
     });
 
-    // Деревья (InstancedMesh, сглаженные)
-    const treeCount = 80;
-    const trunkGeo = new THREE.CylinderGeometry(0.22, 0.36, 2.4, 12);
+    // Деревья — InstancedMesh, 200 штук
+    const treeCount = 200;
+    const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 2.6, 10);
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 1 });
-    const leavesGeo = new THREE.ConeGeometry(1.6, 3.4, 12);
+    const leavesGeo = new THREE.ConeGeometry(1.7, 3.6, 10);
     const leavesMat = new THREE.MeshStandardMaterial({ color: 0x2d7a2d, roughness: 0.95 });
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
     const leaves = new THREE.InstancedMesh(leavesGeo, leavesMat, treeCount);
@@ -63,14 +69,14 @@ export class Town {
     for (let i = 0; i < treeCount * 4 && placed < treeCount; i++) {
       const x = (Math.random() - 0.5) * (SIZE - 20);
       const z = (Math.random() - 0.5) * (SIZE - 20);
-      if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
-      if (Math.hypot(x, z) < 13) continue;
+      if (Math.abs(x) < 10 || Math.abs(z) < 10) continue;
+      if (Math.hypot(x, z) < 15) continue;
       if (this.wallBoxes.some(b => x > b.minX - 3 && x < b.maxX + 3 && z > b.minZ - 3 && z < b.maxZ + 3)) continue;
-      dummy.position.set(x, 1.2, z);
+      dummy.position.set(x, 1.3, z);
       dummy.rotation.y = Math.random() * Math.PI * 2;
       dummy.updateMatrix();
       trunks.setMatrixAt(placed, dummy.matrix);
-      dummy.position.y = 3.8;
+      dummy.position.y = 4.0;
       dummy.updateMatrix();
       leaves.setMatrixAt(placed, dummy.matrix);
       this.circleColliders.push({ x, z, r: 0.8 });
@@ -81,10 +87,11 @@ export class Town {
     leaves.instanceMatrix.needsUpdate = true;
     this.group.add(trunks, leaves);
 
-    for (let i = -60; i <= 60; i += 15) {
+    // Фонари
+    for (let i = -80; i <= 80; i += 18) {
       if (i === 0) continue;
-      this.addLamp(7, i); this.addLamp(-7, i);
-      this.addLamp(i, 7); this.addLamp(i, -7);
+      this.addLamp(8, i); this.addLamp(-8, i);
+      this.addLamp(i, 8); this.addLamp(i, -8);
     }
 
     this.addWell(0, 0);
@@ -99,11 +106,12 @@ export class Town {
       { x: -30, z: -8, color: 0xd4a017, dialogue: 'child', quest: null },
     ];
     this.enemySpawns = [
-      { x: 40, z: 18 }, { x: 46, z: 25 }, { x: 42, z: 33 },
-      { x: 35, z: 44 }, { x: 52, z: 8 }, { x: 55, z: 40 },
+      { x: 45, z: 20 }, { x: 52, z: 28 }, { x: 48, z: 38 },
+      { x: 40, z: 50 }, { x: 60, z: 10 }, { x: 65, z: 45 },
+      { x: 55, z: 55 }, { x: 70, z: 25 },
     ];
-    for (let i = 0; i < 6; i++) this.resourceSpawns.push({ x: -35 + i * 6, z: -38 + Math.random() * 10, type: 'ore' });
-    for (let i = 0; i < 6; i++) this.resourceSpawns.push({ x: 35 - i * 5, z: -42 + Math.random() * 10, type: 'herb' });
+    for (let i = 0; i < 8; i++) this.resourceSpawns.push({ x: -45 + i * 6, z: -48 + Math.random() * 10, type: 'ore' });
+    for (let i = 0; i < 8; i++) this.resourceSpawns.push({ x: 45 - i * 5, z: -52 + Math.random() * 10, type: 'herb' });
   }
 
   private addHouse(x: number, z: number, wallColor: number, roofColor: number): void {
@@ -111,38 +119,33 @@ export class Town {
     const mat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.9 });
     const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7, side: THREE.DoubleSide });
 
-    // Фундамент
     const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.5, d + 0.6),
       new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 1 }));
     base.position.set(x, 0.25, z);
     base.receiveShadow = true; base.castShadow = true;
     this.group.add(base);
 
-    // Пол
     const floor = new THREE.Mesh(new THREE.BoxGeometry(w - t * 2, 0.1, d - t * 2),
       new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.95 }));
     floor.position.set(x, 0.55, z);
     floor.receiveShadow = true;
     this.group.add(floor);
 
-    // Стены — 4 бокса (мягче рёбра за счёт Capsule? Нет — просто BoxGeometry, но с bevel на углах через отдельные элементы)
-    // Задняя
     const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat);
     back.position.set(x, h / 2 + 0.5, z - d / 2);
     back.castShadow = true; back.receiveShadow = true;
     this.group.add(back);
-    // Левая
+
     const left = new THREE.Mesh(new THREE.BoxGeometry(t, h, d), mat);
     left.position.set(x - w / 2, h / 2 + 0.5, z);
     left.castShadow = true; left.receiveShadow = true;
     this.group.add(left);
-    // Правая
+
     const right = new THREE.Mesh(new THREE.BoxGeometry(t, h, d), mat);
     right.position.set(x + w / 2, h / 2 + 0.5, z);
     right.castShadow = true; right.receiveShadow = true;
     this.group.add(right);
 
-    // Передняя стена с проёмом
     const doorW = 1.8;
     const sideW = (w - doorW) / 2;
     const frontL = new THREE.Mesh(new THREE.BoxGeometry(sideW, h, t), mat);
@@ -154,12 +157,11 @@ export class Town {
     frontR.castShadow = true;
     this.group.add(frontR);
 
-    // Перемычка
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW, h - 2.4, t), mat);
     lintel.position.set(x, 2.4 + (h - 2.4) / 2 + 0.5, z + d / 2);
     this.group.add(lintel);
 
-    // Крыша — двускатная призма со сглаженными скатами
+    // Крыша
     const roofW = w + 0.8, roofD = d + 0.8, roofH = 2.3;
     const roofShape = new THREE.Shape();
     roofShape.moveTo(-roofW / 2, 0);
@@ -175,14 +177,12 @@ export class Town {
     roof.castShadow = true; roof.receiveShadow = true;
     this.group.add(roof);
 
-    // Дымоход
     const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.6, 0.6),
       new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 1 }));
     chimney.position.set(x + 2, h + 1.6, z - 1);
     chimney.castShadow = true;
     this.group.add(chimney);
 
-    // Дверная рама
     const doorMat = new THREE.MeshStandardMaterial({ color: 0x5a3a1a, roughness: 0.8 });
     const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, t + 0.15), doorMat);
     frameL.position.set(x - doorW / 2, 1.6, z + d / 2); this.group.add(frameL);
@@ -191,7 +191,6 @@ export class Town {
     const frameT = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.15, t + 0.15), doorMat);
     frameT.position.set(x, 2.7, z + d / 2); this.group.add(frameT);
 
-    // Окна
     const winMat = new THREE.MeshStandardMaterial({ color: 0xfff0aa, emissive: 0x887733, roughness: 0.3 });
     const winGeo = new THREE.BoxGeometry(0.9, 0.9, 0.08);
     const wins: Array<[number, number, number, boolean]> = [
@@ -206,24 +205,32 @@ export class Town {
       this.group.add(m);
     });
 
-    // Свет внутри
-    const light = new THREE.PointLight(0xffe0a0, 0.35, 4);
+    const light = new THREE.PointLight(0xffe0a0, 0.3, 4);
     light.position.set(x, 2.5, z);
     this.group.add(light);
 
-    // Стол
     const table = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.8),
       new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.9 }));
     table.position.set(x, 1.2, z - 1.5);
     this.group.add(table);
 
-    // Коллизии стен
-    const col = 0.7;
+    // === ЖЁСТКИЕ КОЛЛИЗИИ: весь периметр + углы, проём 1.8 ===
+    const col = 0.85;
+    // Задняя
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
+    // Левая
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z - d / 2 - col, maxZ: z + d / 2 + col });
+    // Правая
     this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z + d / 2 + col });
+    // Передняя левая
     this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - doorW / 2, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
+    // Передняя правая
     this.wallBoxes.push({ minX: x + doorW / 2, maxX: x + w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
+    // Углы — дополнительные боксы, чтобы не проскочить по диагонали
+    this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
+    this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z - d / 2 - col, maxZ: z - d / 2 + col });
+    this.wallBoxes.push({ minX: x - w / 2 - col, maxX: x - w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
+    this.wallBoxes.push({ minX: x + w / 2 - col, maxX: x + w / 2 + col, minZ: z + d / 2 - col, maxZ: z + d / 2 + col });
   }
 
   private addLamp(x: number, z: number): void {
@@ -243,10 +250,6 @@ export class Town {
       new THREE.MeshStandardMaterial({ color: 0xfff5cc, emissive: 0xaa9944, roughness: 0.3 }));
     lamp.position.set(x, 3.35, z);
     this.group.add(lamp);
-
-    const light = new THREE.PointLight(0xffe6aa, 0.25, 5);
-    light.position.set(x, 3.35, z);
-    this.group.add(light);
   }
 
   private addWell(x: number, z: number): void {
@@ -289,7 +292,7 @@ export class Town {
   }
 
   isBlocked(x: number, z: number): boolean {
-    const r = 0.4;
+    const r = 0.45;
     for (const b of this.wallBoxes) {
       if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) return true;
     }
