@@ -5,7 +5,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { bus } from './core/EventBus';
 import { SaveSystem } from './core/SaveSystem';
@@ -88,15 +87,13 @@ function initScene() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.85;
+  renderer.toneMappingExposure = 1.0;
   document.body.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xbfdcf0, 0.006);
 
   // IBL: окружение для мягких отражений и объёма
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.5;
 
   camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 300);
@@ -107,8 +104,8 @@ function initScene() {
   scene.add(sky.mesh);
 
   // Свет: тёплое солнце + холодное небо/земля
-  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.45));
-  const sun = new THREE.DirectionalLight(0xfff0d0, 1.1);
+  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a6a3a, 0.5));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 1.0);
   sun.position.set(40, 60, 25);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -146,7 +143,7 @@ function initScene() {
   // Bloom — свечение окон/фонарей/меча
   bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.15, 0.4, 0.95);
   bloomPass.enabled = Settings.data.quality !== 'low';
-  composer.addPass(bloomPass);
+  // composer.addPass(bloomPass);
 
   // FXAA — сглаживание
   fxaaPass = new ShaderPass(FXAAShader);
